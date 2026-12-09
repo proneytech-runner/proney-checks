@@ -1,0 +1,35 @@
+{
+  "run_id": "test-1",
+  "project": "pj-fe-e2",
+  "url": "https://proneytech-runner.github.io/proney-checks/fixture/",
+  "status": "failed",
+  "reason": "crash",
+  "conditions": [
+    {
+      "id": "load",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "input",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "appear",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "persist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "crash",
+      "ok": false,
+      "detail": "locator.count: TypeError: Failed to execute 'evaluate' on 'Document': The result is not a node set, and therefore cannot be converted to the desired type."
+    }
+  ],
+  "finished_at": "2026-12-09T16:07:11.640Z"
+}
