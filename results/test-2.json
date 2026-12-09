@@ -1,0 +1,35 @@
+{
+  "run_id": "test-2",
+  "project": "pj-fe-e2",
+  "url": "https://proneytech-runner.github.io/proney-checks/fixture/",
+  "status": "passed",
+  "reason": null,
+  "conditions": [
+    {
+      "id": "load",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "input",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "appear",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "persist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "control",
+      "ok": true,
+      "detail": "اتحددت كتم"
+    }
+  ],
+  "finished_at": "2026-12-09T16:09:36.202Z"
+}
