@@ -1,0 +1,51 @@
+name: check
+run-name: check ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "check run id"
+        required: true
+      url:
+        description: "student project url"
+        required: true
+      project:
+        description: "project template id"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: check-${{ inputs.run_id }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: run checks
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          TARGET_URL: ${{ inputs.url }}
+          PROJECT: ${{ inputs.project }}
+        run: node check.mjs
+      - name: store result
+        if: always()
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          PROJECT: ${{ inputs.project }}
+        run: |
+          git config user.name "proney-checks-bot"
+          git config user.email "proney-checks-bot@users.noreply.github.com"
+          mkdir -p results
+          if [ ! -f "results/$RUN_ID.json" ]; then
+            node -e 'const fs=require("fs");const id=process.env.RUN_ID,pr=process.env.PROJECT;fs.writeFileSync("results/"+id+".json",JSON.stringify({run_id:id,project:pr,url:"",status:"error",reason:"workflow_error",conditions:[],finished_at:new Date().toISOString()},null,2));'
+          fi
+          git add results
+          git commit -m "result $RUN_ID" || echo "nothing to commit"
+          git push
