@@ -85,26 +85,24 @@ async function main() {
   }
   rec("persist", true);
 
-  const item = page.getByText(token, { exact: false }).first();
-  const box = item.locator("xpath=ancestor::li[1] | xpath=ancestor::*[self::div or self::tr][1]");
-  const scope = (await box.count()) > 0 ? box.first() : page.locator("body");
-  const toggle = scope
-    .locator('input[type="checkbox"]:visible, button:visible, [role="checkbox"]:visible')
-    .filter({ hasText: /(delete|حذف|مسح|remove|تم|done|complete|✔|✓|×|✕)/i })
-    .first();
-  const anyCheckbox = scope.locator('input[type="checkbox"]:visible').first();
-  let acted = false;
-  if ((await toggle.count()) > 0) {
-    await toggle.click({ timeout: 5000 }).catch(() => {});
-    acted = true;
-  } else if ((await anyCheckbox.count()) > 0) {
-    await anyCheckbox.click({ timeout: 5000 }).catch(() => {});
-    acted = true;
-  }
-  if (acted) {
-    await page.waitForTimeout(1500);
+  const handled = await page.evaluate((txt) => {
+    const holders = Array.from(document.querySelectorAll("li, tr, div"));
+    const holder = holders.find((el) => (el.textContent || "").includes(txt) && el.querySelector('input[type="checkbox"], button'));
+    if (!holder) return false;
+    const cb = holder.querySelector('input[type="checkbox"]');
+    const btn = Array.from(holder.querySelectorAll("button")).find((b) => /حذف|مسح|delete|remove|تم|done|×|✕/i.test(b.textContent || ""));
+    const target = cb || btn;
+    if (!target) return false;
+    target.click();
+    return true;
+  }, token);
+  if (handled) {
+    await page.waitForTimeout(1600);
     const stillThere = await has(page, token);
-    const checkedNow = (await scope.locator('input[type="checkbox"]:checked').count()) > 0;
+    const checkedNow = await page.evaluate((txt) => {
+      const holder = Array.from(document.querySelectorAll("li, tr, div")).find((el) => (el.textContent || "").includes(txt) && el.querySelector('input[type="checkbox"]'));
+      return holder ? !!holder.querySelector('input[type="checkbox"]:checked') : false;
+    }, token);
     if (!stillThere || checkedNow) rec("control", true, checkedNow ? "اتحددت كتم" : "اتمسحت");
     else rec("control", false, "في زرار تحكم بس الضغط عليه ماغيّرش حاجة");
   } else {
